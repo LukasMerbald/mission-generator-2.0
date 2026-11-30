@@ -310,3 +310,147 @@ function updateSmart(){
  $("smartFlow").textContent=level==="hoch"?"Starker Energiefluss: Generator versorgt Verbraucher und lädt die Batterie.":level==="mittel"?"Mittlerer Energiefluss: Generator passt die Leistung an.":"Geringe Generatorbelastung: Batterie ist gut geladen und Bedarf niedrig.";
  $("smartExplain").textContent=soc<35?"Batterie schwach: Das Energiemanagement fordert eine höhere Ladeleistung an.":soc>85&&con<35?"Batterie gut geladen und geringe Last: Die Generatorbelastung kann reduziert werden.":"Das Steuergerät berücksichtigt Ladezustand und Verbraucherbedarf gemeinsam.";
 }
+function applyHTML(type,index){
+ if(type==="parts")return `<h2>Bauteile zuordnen</h2><p>Prüfe, ob du die wichtigsten Aufgaben der Bauteile verstanden hast.</p>
+ <div class="question"><p><b>1.</b> Welches Bauteil erzeugt das Magnetfeld?</p>
+ <label class="option"><input type="radio" name="p1" value="a"> Stator</label>
+ <label class="option"><input type="radio" name="p1" value="b"> Rotor</label>
+ <label class="option"><input type="radio" name="p1" value="c"> Gleichrichter</label></div>
+ <div class="question"><p><b>2.</b> Wo wird die Spannung im Generator induziert?</p>
+ <label class="option"><input type="radio" name="p2" value="a"> In den Statorwicklungen</label>
+ <label class="option"><input type="radio" name="p2" value="b"> In der Riemenscheibe</label>
+ <label class="option"><input type="radio" name="p2" value="c"> Im Lüfter</label></div>
+ <div class="question"><p><b>3.</b> Welche Aufgabe hat der Gleichrichter?</p>
+ <label class="option"><input type="radio" name="p3" value="a"> Er erhöht die Drehzahl</label>
+ <label class="option"><input type="radio" name="p3" value="b"> Er kühlt den Generator</label>
+ <label class="option"><input type="radio" name="p3" value="c"> Er wandelt Wechselspannung in Gleichspannung um</label></div>
+ <button class="secondary" onclick="checkQuiz(0)">Antworten überprüfen</button><div id="quizFeedback" class="feedback"></div>`;
+ if(type==="quiz")return quizMarkup(index);
+ return "";
+}
+const quizzes={
+1:[
+["Was passiert, wenn der Magnet stillsteht und das Magnetfeld in der Spule sich nicht verändert?",["Es entsteht dauerhaft eine hohe Spannung.","Es wird keine bzw. kaum Spannung induziert.","Die Spule wird zum Dauermagneten."],1,"Ohne Änderung des magnetischen Flusses wird keine Spannung induziert."],
+["Was passiert mit der Polarität der induzierten Spannung, wenn die Bewegungsrichtung des Magneten umgekehrt wird?",["Sie kehrt sich um.","Sie bleibt immer gleich.","Die Spannung verdoppelt sich."],0,"Die umgekehrte Flussänderung führt zu umgekehrter Spannungspolarität."],
+["Was beschreibt die Lenzsche Regel?",["Der Strom fließt immer zum Nordpol.","Die Induktion wirkt ihrer Ursache entgegen.","Die Spannung ist unabhängig von der Bewegung."],1,"Die Wirkung des induzierten Stroms wirkt der verursachenden Änderung entgegen."]
+],
+2:[
+["Drei Phasen eines Drehstromgenerators sind zueinander um welchen Winkel verschoben?",["90°","120°","180°"],1,"Die drei Phasen sind jeweils um 120° versetzt."],
+["Ein Generator dreht mit 3000 min⁻¹ und hat zwei Polpaare. Wie groß ist die elektrische Frequenz?",["50 Hz","100 Hz","150 Hz"],1,"f = 3000 · 2 / 60 = 100 Hz."],
+["Was geschieht mit der Frequenz, wenn sich die Drehzahl bei gleicher Polpaarzahl verdoppelt?",["Sie halbiert sich.","Sie bleibt gleich.","Sie verdoppelt sich."],2,"Bei gleicher Polpaarzahl ist die Frequenz direkt proportional zur Drehzahl."]
+],
+3:[
+["Wie viele Haupt-Leistungsdioden besitzt ein üblicher Drehstrom-Brückengleichrichter?",["Drei","Sechs","Zwölf"],1,"Für die dreiphasige Vollweggleichrichtung werden üblicherweise sechs Hauptdioden verwendet."],
+["Welche Aufgabe hat eine Diode im Gleichrichter?",["Sie lässt Strom hauptsächlich in einer Richtung durch.","Sie speichert elektrische Energie.","Sie verändert die Drehzahl."],0,"Eine Diode lässt Strom in Durchlassrichtung passieren und sperrt in Gegenrichtung."],
+["Was kann eine defekte Gleichrichterdiode verursachen?",["Eine stärkere Restwelligkeit und geringere Ladeleistung","Eine höhere Motordrehzahl","Eine stärkere Kühlung"],0,"Bei einer defekten Diode fehlt ein Teil der Gleichrichtung. Die Ausgangsspannung wird stärker wellig."]
+],
+4:[
+["Warum braucht der Rotor vor dem Start zunächst eine Vorerregung?",["Damit der Lüfter dreht","Damit ein erstes Magnetfeld aufgebaut wird","Damit die Batterie abgeklemmt wird"],1,"Der Erregerstrom baut das Magnetfeld auf, das für die Spannungserzeugung benötigt wird."],
+["Welche Aufgabe hat die Ladekontrollleuchte bei eingeschalteter Zündung und stehendem Motor?",["Sie zeigt die Vorerregung im Erregerkreis an.","Sie schaltet den Anlasser ein.","Sie misst die Motordrehzahl."],0,"Über den Lampen- und Erregerkreis kann zunächst Strom zum Rotor fließen."],
+["Warum erlischt die Ladekontrollleuchte bei laufendem Generator normalerweise?",["Weil die Batterie abgeklemmt wird","Weil an beiden Seiten der Lampe annähernd gleiche Spannung anliegt","Weil der Rotor stehen bleibt"],1,"Wenn D+ ansteigt, liegt an beiden Lampenseiten annähernd die gleiche Spannung an."]
+],
+5:[
+["Was verändert der Spannungsregler hauptsächlich, um die Generatorspannung zu beeinflussen?",["Den Reifendruck","Den Erregerstrom","Die Anzahl der Statorwicklungen"],1,"Über den Erregerstrom verändert der Regler die Stärke des Rotor-Magnetfelds."],
+["Die Bordspannung ist zu niedrig. Was macht der Regler normalerweise?",["Er erhöht den Erregerstrom.","Er schaltet alle Verbraucher ab.","Er verringert das Magnetfeld."],0,"Ein stärkeres Magnetfeld kann die induzierte Spannung erhöhen."],
+["Was passiert bei zu hoher Spannung?",["Der Erregerstrom wird verringert.","Die Motordrehzahl wird automatisch verdoppelt.","Der Gleichrichter wird überbrückt."],0,"Der Regler reduziert das Magnetfeld durch Verringerung des Erregerstroms."]
+],
+6:[
+["Warum kann ein intelligentes Lademanagement die Generatorbelastung zeitweise reduzieren?",["Weil die Batterie bei hohem Ladezustand und geringer Last weniger Ladung benötigt","Weil der Generator dann keine Dioden mehr braucht","Weil die Verbraucher dauerhaft ausgeschaltet werden"],0,"Bei gut geladenem Akku und geringem Bedarf kann die Generatorleistung reduziert werden."],
+["Welche Informationen können für das Energiemanagement wichtig sein?",["Batterieladezustand und elektrische Verbraucher","Lackfarbe und Reifengröße","Radio-Sender und Außentemperatur allein"],0,"Ladezustand, Strombedarf und Betriebszustand helfen bei der Leistungsanforderung."],
+["Was kann eine geringere Generatorbelastung bewirken?",["Der Motor wird weniger belastet und kann Kraftstoff sparen.","Die Batterie wird sofort entladen.","Die Frequenz des Bordnetzes steigt."],0,"Weniger mechanische Generatorleistung kann den Motor entlasten."]
+]
+};
+function quizMarkup(i){
+ let qs=quizzes[i];
+ return `<h2>Wissen anwenden</h2><p>Wähle jeweils die passende Antwort aus.</p>`+
+ qs.map((q,j)=>`<div class="question"><p><b>${j+1}.</b> ${q[0]}</p>`+q[1].map((a,k)=>`<label class="option"><input type="radio" name="q${j}" value="${k}"> ${a}</label>`).join("")+`</div>`).join("")+
+ `<button class="secondary" onclick="checkQuiz(${i})">Antworten überprüfen</button><div id="quizFeedback" class="feedback"></div>`;
+}
+function checkQuiz(i){
+ let qs=i===0?[
+ ["Welche Aufgabe hat der Rotor?",["Stator","Rotor","Gleichrichter"],1,"Der Rotor erzeugt das Magnetfeld."],
+ ["Wo wird die Spannung induziert?",["Statorwicklungen","Riemenscheibe","Lüfter"],0,"Die Spannung wird in den Statorwicklungen induziert."],
+ ["Aufgabe des Gleichrichters?",["Drehzahl erhöhen","Kühlen","Wechselspannung gleichrichten"],2,"Der Gleichrichter wandelt Wechselspannung in Gleichspannung um."]
+ ]:quizzes[i];
+ let score=0,missing=false,html="";
+ qs.forEach((q,j)=>{
+ let chosen=document.querySelector(`input[name="${i===0?"p"+(j+1):"q"+j}"]:checked`);
+ if(!chosen){missing=true;html+=`<p>Aufgabe ${j+1}: Bitte noch beantworten.</p>`;return}
+ let ok=Number(chosen.value)===q[2];if(ok)score++;
+ html+=`<p>${ok?"✓":"✗"} <b>Aufgabe ${j+1}:</b> ${q[3]}</p>`;
+ });
+ let box=$("quizFeedback");box.className="feedback "+(score===qs.length?"good":"bad");
+ box.innerHTML=`<b>${score} von ${qs.length} richtig.</b>${missing?" Es fehlen noch Antworten.":""}<br>${html}`;
+}
+function openExam(){
+ $("home").classList.add("hidden");$("missionView").classList.add("hidden");$("finalView").classList.remove("hidden");
+ $("examResult").innerHTML="";
+ $("exam").innerHTML=`
+ <div class="panel">
+ <span class="tag">GRUNDWISSEN · 30 %</span><h2>Teil 1 – Generator-Basics</h2>
+ <div class="question"><p><b>1.</b> Ordne die Aufgaben richtig zu. Welche Aussage passt zum Rotor?</p>
+ <label class="option"><input type="radio" name="e1" value="a"> Er erzeugt das Magnetfeld.</label>
+ <label class="option"><input type="radio" name="e1" value="b"> Er wandelt Wechselspannung in Gleichspannung um.</label>
+ <label class="option"><input type="radio" name="e1" value="c"> Er ist der feststehende Teil des Generators.</label></div>
+ <div class="question"><p><b>2.</b> Bringe den Ablauf gedanklich in die richtige Reihenfolge: Vorerregung, Spannungserzeugung, Gleichrichtung. Was passiert zuerst?</p>
+ <label class="option"><input type="radio" name="e2" value="a"> Gleichrichtung</label>
+ <label class="option"><input type="radio" name="e2" value="b"> Vorerregung</label>
+ <label class="option"><input type="radio" name="e2" value="c"> Spannungserzeugung</label></div>
+ <div class="question"><p><b>3.</b> Welche drei Anschlüsse solltest du kennen?</p>
+ <label class="option"><input type="radio" name="e3" value="a"> B+, D+ und D−</label>
+ <label class="option"><input type="radio" name="e3" value="b"> Klemme 15, 50 und 30 ausschließlich</label>
+ <label class="option"><input type="radio" name="e3" value="c"> U, V und W am Fahrzeugakku</label></div>
+ </div>
+ <div class="panel" style="margin-top:16px">
+ <span class="tag">ZUSAMMENHÄNGE · 40 %</span><h2>Teil 2 – Was passiert, wenn ...?</h2>
+ <div class="question"><p><b>4.</b> Die Drehzahl des Generators steigt. Was passiert bei gleicher Polpaarzahl mit der Frequenz der erzeugten Wechselspannung?</p>
+ <label class="option"><input type="radio" name="e4" value="a"> Sie steigt.</label>
+ <label class="option"><input type="radio" name="e4" value="b"> Sie sinkt.</label>
+ <label class="option"><input type="radio" name="e4" value="c"> Sie bleibt immer gleich.</label></div>
+ <div class="question"><p><b>5.</b> Der Regler erkennt eine zu niedrige Generatorspannung. Welche Maßnahme ist sinnvoll?</p>
+ <label class="option"><input type="radio" name="e5" value="a"> Er verringert den Erregerstrom.</label>
+ <label class="option"><input type="radio" name="e5" value="b"> Er erhöht den Erregerstrom.</label>
+ <label class="option"><input type="radio" name="e5" value="c"> Er trennt die Statorwicklung ab.</label></div>
+ <div class="question"><p><b>6.</b> Warum wird die dreiphasige Wechselspannung gleichgerichtet?</p>
+ <label class="option"><input type="radio" name="e6" value="a"> Damit Batterie und Bordnetz mit Gleichspannung versorgt werden können.</label>
+ <label class="option"><input type="radio" name="e6" value="b"> Damit der Rotor langsamer dreht.</label>
+ <label class="option"><input type="radio" name="e6" value="c"> Damit die Frequenz auf null sinkt.</label></div>
+ </div>
+ <div class="panel" style="margin-top:16px">
+ <span class="tag">ANWENDUNG · 30 %</span><h2>Teil 3 – Kleine Werkstattfälle</h2>
+ <div class="question"><p><b>7. Fehlerbild: Ladekontrollleuchte bleibt an.</b><br>Bei eingeschalteter Zündung leuchtet die Kontrollleuchte. Auch bei laufendem Motor bleibt sie an. Was könnte eine mögliche Ursache sein?</p>
+ <label class="option"><input type="radio" name="e7" value="a"> Der Generator erzeugt keine ausreichende Spannung bzw. die Erregung funktioniert nicht richtig.</label>
+ <label class="option"><input type="radio" name="e7" value="b"> Die Batterie ist voll – deshalb muss die Lampe leuchten.</label>
+ <label class="option"><input type="radio" name="e7" value="c"> Der Lüfter dreht zu schnell.</label></div>
+ <div class="question"><p><b>8. Fehlerbild: Eine Gleichrichterdiode ist defekt.</b><br>Welche Auswirkung kann das haben?</p>
+ <label class="option"><input type="radio" name="e8" value="a"> Die Gleichspannung wird stärker wellig und die Ladeleistung kann sinken.</label>
+ <label class="option"><input type="radio" name="e8" value="b"> Der Generator erzeugt automatisch eine höhere Frequenz.</label>
+ <label class="option"><input type="radio" name="e8" value="c"> Die Vorerregung wird grundsätzlich stärker.</label></div>
+ <div class="question"><p><b>9. Energiemanagement:</b><br>Die Batterie ist fast voll und es sind nur wenige Verbraucher eingeschaltet. Was kann das Steuergerät veranlassen?</p>
+ <label class="option"><input type="radio" name="e9" value="a"> Die Generatorbelastung zeitweise reduzieren.</label>
+ <label class="option"><input type="radio" name="e9" value="b"> Den Generator dauerhaft mit maximaler Leistung betreiben.</label>
+ <label class="option"><input type="radio" name="e9" value="c"> Die Batterie vom Fahrzeug trennen.</label></div>
+ <label for="examExplain"><b>10. Erkläre in zwei bis drei Sätzen:</b> Wie sorgt der Spannungsregler dafür, dass die Generatorspannung möglichst konstant bleibt?</label>
+ <textarea id="examExplain" placeholder="Der Regler überwacht ..."></textarea>
+ <label for="examFault"><b>11. Du vermutest einen Fehler an der Ladeanlage. Welche zwei Dinge würdest du zuerst prüfen?</b></label>
+ <textarea id="examFault" placeholder="Ich würde zuerst ... prüfen, weil ..."></textarea>
+ </div>`;
+}
+function evaluateExam(){
+ const answers={e1:"a",e2:"b",e3:"a",e4:"a",e5:"b",e6:"a",e7:"a",e8:"a",e9:"a"};
+ let correct=0,answered=0;
+ Object.entries(answers).forEach(([name,value])=>{
+ let el=document.querySelector(`input[name="${name}"]:checked`);
+ if(el){answered++;if(el.value===value)correct++}
+ });
+ let explain=$("examExplain").value.trim(),fault=$("examFault").value.trim();
+ let textPoints=(explain.length>=35?1:0)+(fault.length>=25?1:0);
+ let total=correct+textPoints,percent=Math.round(total/11*100);
+ let level=percent>=85?"Sehr gut – du hast die Zusammenhänge sicher verstanden!":percent>=65?"Gut gemacht – die Grundlagen sitzen schon ordentlich.":percent>=45?"Solide Basis – schau dir die markierten Themen noch einmal an.":"Noch etwas Übung nötig – geh die Missionen in Ruhe erneut durch.";
+ $("examResult").innerHTML=`<div class="panel" style="margin-top:18px"><h2>Dein Prüfungsergebnis</h2><div class="output">${percent} % · ${correct} von 9 Auswahlfragen richtig</div><p><b>${level}</b></p><p>Freitext-Aufgaben: ${textPoints} von 2 erfüllt (automatische Einschätzung nach Antwortlänge).</p><div class="callout">Deine Antworten wurden auf Vollständigkeit geprüft. Die Freitextbewertung ist nur eine einfache Orientierung – lies deine Erklärungen kritisch durch.</div><h3>Das solltest du dir merken</h3><ul><li>Rotor erzeugt das Magnetfeld, Statorwicklungen sind der Ort der Induktion.</li><li>Der Gleichrichter wandelt Drehstrom in Gleichspannung um.</li><li>Der Regler beeinflusst die Spannung über den Erregerstrom.</li><li>Bei einem Fehler an der Ladeanlage systematisch messen und prüfen.</li></ul><div class="actions"><button class="secondary" onclick="window.print()">Lernbericht drucken</button><button class="primary" onclick="goHome()">Zur Werkstatt</button></div></div>`;
+ if(!examDone){examDone=true;if(!completed.has(7)){completed.add(7);xp+=100;save();updateStats()}}
+}
+load();renderHome();
+</script>
+</body>
+</html>
